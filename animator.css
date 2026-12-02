@@ -1,0 +1,548 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+/* The interpreter's List(Path) (or its error), shown as text before the
+   animation pane is built. */
+.output {
+  align-self: stretch;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #cfe3ff;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+/* Leave room for the reveal button, which only overlays this pane while the
+   code column is hidden. */
+.app.code-hidden .output { padding-top: 48px; }
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+/* Drawing-mode control strip (select, sliders, Start): sits on the left of the
+   canvas area so it touches the code column and stays clear of the output console. */
+.controls {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: auto;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: min(420px, calc(100% - 24px));
+}
+/* When the code column is hidden, leave room for the reveal-code button. */
+.app.code-hidden .controls {
+  left: 48px;
+}
+.control-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #c8c0b0;
+  font-size: 12px;
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  letter-spacing: 0.02em;
+  user-select: none;
+}
+.control-label input[type="range"] {
+  width: 110px;
+}
+.start-btn {
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  padding: 6px 14px;
+  background: #3a5a3a;
+  border-color: #6a9a6a;
+  color: #e8f5e8;
+}
+.start-btn:hover { background: #4a7a4a; }
+.delete-btn {
+  padding: 6px 14px;
+  background: #5a2a2a;
+  border-color: #9a5a5a;
+  color: #f5e8e8;
+}
+.delete-btn:hover { background: #7a3a3a; }
+
+/* ── Emoji Ninja gameplay mode ──────────────────────────────────────────── */
+
+.app.gameplay {
+  flex-direction: column;
+  background: #0a0a14;
+}
+.gameplay-hud {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+  flex-shrink: 0;
+}
+.gameplay-title {
+  color: #e8d8b0;
+  font-family: Georgia, serif;
+  font-size: 18px;
+  letter-spacing: 1px;
+}
+.gameplay-board {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+  cursor: crosshair;
+  user-select: none;
+  touch-action: none;
+}
+.gameplay-canvas {
+  /* Sized by .gameplay-stage in gameplay mode. */
+  box-sizing: border-box;
+}
+.gameplay-status {
+  color: #b8a888;
+  font-size: 13px;
+}
+.gameplay-slash-name {
+  margin-left: auto;
+  color: #89ddff;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+}
+.gameplay-lives {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  z-index: 4;
+  display: flex;
+  gap: 10px;
+  pointer-events: none;
+  user-select: none;
+}
+.gameplay-heart {
+  position: relative;
+  width: clamp(36px, 9cqmin, 72px);
+  height: clamp(36px, 9cqmin, 72px);
+  display: grid;
+  place-items: center;
+  font-size: clamp(36px, 9cqmin, 72px);
+  line-height: 1;
+  color: #ff4d6d;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+}
+.gameplay-heart-core,
+.gameplay-heart-shard {
+  grid-area: 1 / 1;
+  display: block;
+}
+.gameplay-heart-shard {
+  opacity: 0;
+  pointer-events: none;
+}
+.gameplay-heart--empty {
+  color: #3a2a38;
+  opacity: 0.35;
+  filter: none;
+}
+.gameplay-heart--empty .gameplay-heart-core {
+  color: #4a3548;
+}
+.gameplay-heart--shatter .gameplay-heart-core {
+  animation: heart-core-shatter 0.65s ease-in forwards;
+}
+.gameplay-heart--shatter .gameplay-heart-shard {
+  opacity: 1;
+  color: #ff4d6d;
+}
+.gameplay-heart--shatter .gameplay-heart-shard-a {
+  animation: heart-shard-a 0.65s ease-in forwards;
+}
+.gameplay-heart--shatter .gameplay-heart-shard-b {
+  animation: heart-shard-b 0.65s ease-in forwards;
+}
+.gameplay-heart--shatter .gameplay-heart-shard-c {
+  animation: heart-shard-c 0.65s ease-in forwards;
+}
+@keyframes heart-core-shatter {
+  0% { transform: scale(1) rotate(0deg); opacity: 1; }
+  35% { transform: scale(1.25) rotate(-8deg); opacity: 1; filter: brightness(1.4); }
+  100% { transform: scale(0.2) rotate(25deg); opacity: 0; }
+}
+@keyframes heart-shard-a {
+  0% { transform: translate(0, 0) rotate(0) scale(0.55); opacity: 1; }
+  100% { transform: translate(-28px, 36px) rotate(-50deg) scale(0.35); opacity: 0; }
+}
+@keyframes heart-shard-b {
+  0% { transform: translate(0, 0) rotate(0) scale(0.5); opacity: 1; }
+  100% { transform: translate(30px, 40px) rotate(55deg) scale(0.3); opacity: 0; }
+}
+@keyframes heart-shard-c {
+  0% { transform: translate(0, 0) rotate(0) scale(0.45); opacity: 1; }
+  100% { transform: translate(8px, -34px) rotate(20deg) scale(0.25); opacity: 0; }
+}
+.gameplay-gameover {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: rgba(6, 6, 14, 0.62);
+  pointer-events: none;
+  user-select: none;
+}
+.gameplay-gameover-title {
+  margin: 0;
+  font-family: Impact, "Arial Black", "Trebuchet MS", sans-serif;
+  font-size: clamp(42px, 12cqmin, 96px);
+  letter-spacing: 0.08em;
+  color: #ffe566;
+  text-shadow:
+    0 0 2px #7a5a00,
+    3px 3px 0 #c9a000,
+    0 8px 24px rgba(0, 0, 0, 0.5);
+}
+.gameplay-gameover-score {
+  margin: 0;
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  font-size: clamp(20px, 5cqmin, 36px);
+  color: #f5e8e8;
+}
+.gameplay-placeholder {
+  color: #6a7a8a;
+  font-size: 15px;
+}
+
+.gameplay-stage {
+  position: relative;
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  background: #070710;
+  border: 2px solid #6a6aaa;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px #2a2a4a;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.gameplay-stage .gameplay-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  background: transparent;
+}
+.gameplay-score {
+  position: absolute;
+  top: 12px;
+  right: 18px;
+  z-index: 4;
+  margin: 0;
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  font-size: clamp(48px, 12cqmin, 96px);
+  font-weight: 800;
+  line-height: 1;
+  color: #fff8e8;
+  text-shadow:
+    0 2px 0 #3a2a10,
+    0 6px 18px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  user-select: none;
+}
+.gameplay-combo {
+  position: absolute;
+  z-index: 5;
+  transform: translate(-50%, -50%) rotate(var(--combo-rot, -6deg));
+  pointer-events: none;
+  user-select: none;
+}
+.gameplay-combo-text {
+  margin: 0;
+  font-family: Impact, "Arial Black", "Trebuchet MS", sans-serif;
+  font-size: clamp(40px, 14cqmin, 110px);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: #ffe566;
+  text-transform: uppercase;
+  text-shadow:
+    0 0 2px #7a5a00,
+    3px 3px 0 #c9a000,
+    -2px 0 0 #8a6a00,
+    0 8px 24px rgba(0, 0, 0, 0.45);
+  animation: gameplay-combo-pop 0.35s ease-out;
+}
+@keyframes gameplay-combo-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.gameplay-fruit {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate(-50%, -50%);
+  line-height: 1;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+  pointer-events: none;
+  z-index: 2;
+  user-select: none;
+  will-change: transform;
+}
+.gameplay-bomb {
+  z-index: 2;
+  filter:
+    drop-shadow(0 0 10px rgba(255, 64, 48, 0.95))
+    drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+}
+.gameplay-explosion {
+  position: absolute;
+  z-index: 5;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  user-select: none;
+}
+.gameplay-explosion-flash {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: clamp(42px, 12cqmin, 96px);
+  line-height: 1;
+  transform: translate(-50%, -50%);
+  animation: bomb-flash 0.7s ease-out forwards;
+  filter: drop-shadow(0 0 18px rgba(255, 180, 40, 0.95));
+}
+.gameplay-explosion-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 18px;
+  height: 18px;
+  border: 3px solid #ffb347;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 18px rgba(255, 80, 40, 0.9);
+  animation: bomb-ring 0.7s ease-out forwards;
+}
+.gameplay-explosion-spark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ffe566;
+  box-shadow: 0 0 10px #ff6432;
+  transform: translate(-50%, -50%);
+}
+.gameplay-explosion-spark.spark-a { animation: bomb-spark-a 0.7s ease-out forwards; }
+.gameplay-explosion-spark.spark-b { animation: bomb-spark-b 0.7s ease-out forwards; }
+.gameplay-explosion-spark.spark-c { animation: bomb-spark-c 0.7s ease-out forwards; }
+.gameplay-explosion-spark.spark-d { animation: bomb-spark-d 0.7s ease-out forwards; }
+.gameplay-explosion-spark.spark-e { animation: bomb-spark-e 0.7s ease-out forwards; }
+.gameplay-explosion-spark.spark-f { animation: bomb-spark-f 0.7s ease-out forwards; }
+@keyframes bomb-flash {
+  0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; }
+  35% { transform: translate(-50%, -50%) scale(1.35); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1.8); opacity: 0; }
+}
+@keyframes bomb-ring {
+  0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(6); opacity: 0; }
+}
+@keyframes bomb-spark-a {
+  to { transform: translate(-50%, -50%) translate(-54px, -28px) scale(0.2); opacity: 0; }
+}
+@keyframes bomb-spark-b {
+  to { transform: translate(-50%, -50%) translate(48px, -36px) scale(0.2); opacity: 0; }
+}
+@keyframes bomb-spark-c {
+  to { transform: translate(-50%, -50%) translate(58px, 22px) scale(0.2); opacity: 0; }
+}
+@keyframes bomb-spark-d {
+  to { transform: translate(-50%, -50%) translate(-40px, 48px) scale(0.2); opacity: 0; }
+}
+@keyframes bomb-spark-e {
+  to { transform: translate(-50%, -50%) translate(12px, -58px) scale(0.2); opacity: 0; }
+}
+@keyframes bomb-spark-f {
+  to { transform: translate(-50%, -50%) translate(-8px, 60px) scale(0.2); opacity: 0; }
+}
+
